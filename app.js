@@ -9,7 +9,7 @@ const AMDA_CONFIG = {
   metaPixelId: '1886103602572856',
   // Pega aquí la URL Web App de tu Google Apps Script (ver automation/google-apps-script.gs)
   // para guardar cada pedido en Google Sheets y recibir un correo al instante antes de llamar.
-  orderWebhookUrl: '',
+  orderWebhookUrl: 'https://script.google.com/macros/s/AKfycbw55eBjaibVthUFPwYe9puCmsH02iWxbi54Rkeym9aNH_uKMy0_r8mWryR0q7o3SCQ04g/exec',
   offers: {
     pack1: {
       id: 'pack1',
