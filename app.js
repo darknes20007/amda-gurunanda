@@ -271,7 +271,10 @@ function sendOrderToWebhook(orderData) {
     telefono: orderData.telefono,
     estado: orderData.estado,
     ciudad: orderData.ciudad,
-    agencia: orderData.modalidad,
+    agencia: orderData.oficinaLabel
+      ? `${orderData.modalidad} — ${orderData.oficinaLabel} (ID ${orderData.oficinaId})`
+      : orderData.modalidad,
+    oficinaId: orderData.oficinaId || '',
     sucursal: orderData.direccion
   };
 
@@ -345,8 +348,16 @@ function updatePricingUI() {
   }
 }
 
+function normalizeLookup(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 /**
- * Rellena el selector de los 24 estados y actualiza ciudades dinámicamente.
+ * Rellena el selector de los 24 estados, ciudades y taquillas oficiales Tealca (DroPanas).
  */
 function initLocationSelectors() {
   const stateSelect = document.getElementById('estado');
@@ -354,41 +365,137 @@ function initLocationSelectors() {
   const otherCityGroup = document.getElementById('ciudad-otra-group');
   const otherCityInput = document.getElementById('ciudad-otra');
   const modalitySelect = document.getElementById('modalidad');
+  const officePreview = document.getElementById('office-preview');
   const addressLabel = document.getElementById('direccion-label');
   const addressInput = document.getElementById('direccion');
   if (!stateSelect || !citySelect) return;
 
+  const formatOfficeLabel = (office) => `[${office.ciudad}] [${office.codigo}] ${office.nombre}`;
+
   const updateAddressPrompt = () => {
     if (!modalitySelect || !addressLabel || !addressInput) return;
-    const isDomicilio = modalitySelect.value.toLowerCase().includes('domicilio');
-    if (isDomicilio) {
+    const selectedOption = modalitySelect.options[modalitySelect.selectedIndex];
+    const value = modalitySelect.value || '';
+
+    if (value.startsWith('TEALCA:') && selectedOption) {
+      const dir = selectedOption.dataset.direccion || '';
+      const horario = selectedOption.dataset.horario || '';
+      if (officePreview) {
+        officePreview.innerHTML = '';
+        const line1 = document.createElement('div');
+        const lbl1 = document.createElement('strong');
+        lbl1.textContent = '📍 Dirección: ';
+        line1.appendChild(lbl1);
+        line1.appendChild(document.createTextNode(dir || 'Consultar sucursal'));
+        officePreview.appendChild(line1);
+        if (horario) {
+          const line2 = document.createElement('div');
+          const lbl2 = document.createElement('strong');
+          lbl2.textContent = '🕒 Horario: ';
+          line2.appendChild(lbl2);
+          line2.appendChild(document.createTextNode(horario));
+          officePreview.appendChild(line2);
+        }
+        officePreview.hidden = false;
+      }
+      addressLabel.textContent = 'Referencia adicional (Opcional)';
+      addressInput.placeholder = 'Opcional: puedes dejar una nota o referencia adicional';
+      addressInput.required = false;
+      setFieldError('direccion', '');
+    } else if (value === '__DOMICILIO__') {
+      if (officePreview) {
+        officePreview.hidden = true;
+        officePreview.innerHTML = '';
+      }
       addressLabel.textContent = 'Dirección exacta y punto de referencia *';
       addressInput.placeholder =
         'Ej: Av. Francisco de Miranda, Edif. Parque Cristal, frente al Metro...';
+      addressInput.required = true;
     } else {
-      addressLabel.textContent = 'Sucursal Tealca de retiro *';
+      if (officePreview) {
+        officePreview.hidden = true;
+        officePreview.innerHTML = '';
+      }
+      addressLabel.textContent = 'Dirección o Referencia *';
       addressInput.placeholder =
-        'Ej: Agencia Tealca El Viñedo, Tealca Centro o Tealca Maiquetía';
+        'Ej: Selecciona una taquilla Tealca arriba o escribe tu dirección exacta si elegiste domicilio 24h';
+      addressInput.required = true;
     }
   };
 
-  const syncDeliveryModalities = (selectedState) => {
-    if (!modalitySelect) return;
-    const supportsDomicilio = DOMICILIO_COD_STATES.has(selectedState);
-    const previousValue = modalitySelect.value;
+  const appendOfficeGroup = (label, offices) => {
+    if (!modalitySelect || offices.length === 0) return;
+    const group = document.createElement('optgroup');
+    group.label = label;
+    offices.forEach((office) => {
+      const opt = document.createElement('option');
+      opt.value = `TEALCA:${office.id}`;
+      opt.textContent = formatOfficeLabel(office);
+      opt.dataset.officeId = String(office.id);
+      opt.dataset.label = formatOfficeLabel(office);
+      opt.dataset.direccion = office.direccion || '';
+      opt.dataset.horario = office.horario || '';
+      group.appendChild(opt);
+    });
+    modalitySelect.appendChild(group);
+  };
 
+  const syncDeliveryModalities = (selectedState, selectedCity = '') => {
+    if (!modalitySelect) return;
+    const previousValue = modalitySelect.value;
     modalitySelect.innerHTML = '';
+
+    if (!selectedState) {
+      const optWait = document.createElement('option');
+      optWait.value = '';
+      optWait.textContent = '-- Primero elige tu Estado --';
+      modalitySelect.appendChild(optWait);
+      modalitySelect.disabled = true;
+      updateAddressPrompt();
+      return;
+    }
+
+    const supportsDomicilio = DOMICILIO_COD_STATES.has(selectedState);
+    const catalog = window.TEALCA_OFFICES_BY_STATE || {};
+    const stateOffices = Array.isArray(catalog[selectedState]) ? catalog[selectedState] : [];
+
+    modalitySelect.disabled = false;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '-- Elige tu taquilla Tealca o modalidad --';
+    modalitySelect.appendChild(placeholder);
+
     if (supportsDomicilio) {
       const optDomicilio = document.createElement('option');
-      optDomicilio.value = 'Entrega a domicilio (Pídelo y Punto — 24h)';
-      optDomicilio.textContent = 'Entrega a domicilio (Pídelo y Punto — 24h)';
+      optDomicilio.value = '__DOMICILIO__';
+      optDomicilio.textContent = 'Prefiero entrega en mi dirección exacta (Domicilio 24h)';
       modalitySelect.appendChild(optDomicilio);
     }
 
-    const optTealca = document.createElement('option');
-    optTealca.value = 'Retiro en agencia Tealca';
-    optTealca.textContent = 'Retiro en agencia Tealca (todo el país)';
-    modalitySelect.appendChild(optTealca);
+    if (stateOffices.length > 0) {
+      const cityKey =
+        selectedCity && selectedCity !== 'Otra ciudad...' ? normalizeLookup(selectedCity) : '';
+      if (cityKey) {
+        const matchingCity = stateOffices.filter((o) => {
+          const officeCity = normalizeLookup(o.ciudad);
+          return officeCity === cityKey || officeCity.includes(cityKey) || cityKey.includes(officeCity);
+        });
+        const otherOffices = stateOffices.filter((o) => !matchingCity.includes(o));
+        if (matchingCity.length > 0) {
+          appendOfficeGroup(`Sedes Tealca en ${selectedCity}`, matchingCity);
+          appendOfficeGroup(`Otras sedes en ${selectedState}`, otherOffices);
+        } else {
+          appendOfficeGroup(`Sedes en ${selectedState}`, stateOffices);
+        }
+      } else {
+        appendOfficeGroup(`Sedes en ${selectedState}`, stateOffices);
+      }
+    } else if (!supportsDomicilio) {
+      const optCoord = document.createElement('option');
+      optCoord.value = '__OTRA_TEALCA__';
+      optCoord.textContent = 'Retiro en agencia Tealca (coordinar sucursal más cercana)';
+      modalitySelect.appendChild(optCoord);
+    }
 
     const hasPrev = Array.from(modalitySelect.options).some((o) => o.value === previousValue);
     if (hasPrev) {
@@ -429,18 +536,23 @@ function initLocationSelectors() {
 
     citySelect.disabled = cities.length === 0;
     setFieldError('ciudad', '');
+    setFieldError('modalidad', '');
     toggleOtherCity();
-    syncDeliveryModalities(selectedState);
+    syncDeliveryModalities(selectedState, '');
   });
 
   if (modalitySelect) {
-    modalitySelect.addEventListener('change', updateAddressPrompt);
-    updateAddressPrompt();
+    modalitySelect.addEventListener('change', () => {
+      setFieldError('modalidad', '');
+      updateAddressPrompt();
+    });
+    syncDeliveryModalities('', '');
   }
 
   citySelect.addEventListener('change', () => {
     setFieldError('ciudad', '');
     toggleOtherCity();
+    syncDeliveryModalities(stateSelect.value, citySelect.value);
   });
 }
 
@@ -556,8 +668,11 @@ function validateOrderForm(form) {
   const estado = (form.estado.value || '').trim();
   const ciudadRaw = (form.ciudad.value || '').trim();
   const ciudadOtra = (form['ciudad-otra']?.value || '').trim();
-  const modalidad = (form.modalidad.value || '').trim();
-  const direccion = (form.direccion.value || '').trim();
+  const rawModalidad = (form.modalidad.value || '').trim();
+  const selectedOption = form.modalidad.options[form.modalidad.selectedIndex];
+  const isTealcaOffice = rawModalidad.startsWith('TEALCA:');
+  const isDomicilio = rawModalidad === '__DOMICILIO__';
+  const rawDireccion = (form.direccion.value || '').trim();
   const metodoPago =
     form.querySelector('input[name="metodoPago"]:checked')?.value || 'Pago Móvil (BCV)';
 
@@ -597,13 +712,17 @@ function validateOrderForm(form) {
     setFieldError('ciudad-otra', '');
   }
 
-  markError('modalidad', modalidad ? '' : 'Selecciona tu modalidad de entrega (Tealca o domicilio).');
-  markError(
-    'direccion',
-    direccion.length >= 6
-      ? ''
-      : 'Indica la sucursal Tealca o la dirección exacta con punto de referencia.'
-  );
+  markError('modalidad', rawModalidad ? '' : 'Selecciona una taquilla Tealca o modalidad de entrega.');
+  if (isTealcaOffice) {
+    setFieldError('direccion', '');
+  } else {
+    markError(
+      'direccion',
+      rawDireccion.length >= 6
+        ? ''
+        : 'Indica tu dirección exacta y punto de referencia.'
+    );
+  }
 
   if (firstInvalid) {
     firstInvalid.focus();
@@ -613,6 +732,25 @@ function validateOrderForm(form) {
   const ciudad = isOtherCity ? ciudadOtra : ciudadRaw;
   const totals = getOrderTotals();
 
+  let modalidad = 'Retiro en agencia Tealca';
+  let oficinaId = '';
+  let oficinaLabel = '';
+  let direccion = rawDireccion;
+
+  if (isTealcaOffice && selectedOption) {
+    modalidad = 'Retiro en agencia Tealca';
+    oficinaId = selectedOption.dataset.officeId || rawModalidad.replace('TEALCA:', '');
+    oficinaLabel = selectedOption.dataset.label || selectedOption.textContent || '';
+    const officeDir = selectedOption.dataset.direccion || '';
+    direccion = rawDireccion
+      ? `${oficinaLabel} · ${rawDireccion}`
+      : `${oficinaLabel}${officeDir ? ` — ${officeDir}` : ''}`;
+  } else if (isDomicilio) {
+    modalidad = 'Entrega a domicilio (Pídelo y Punto — 24h)';
+  } else {
+    modalidad = 'Retiro en agencia Tealca (coordinar sucursal)';
+  }
+
   return {
     nombre,
     telefono,
@@ -620,6 +758,8 @@ function validateOrderForm(form) {
     estado,
     ciudad,
     modalidad,
+    oficinaId,
+    oficinaLabel,
     direccion,
     metodoPago,
     ...totals
@@ -647,8 +787,8 @@ function buildWhatsAppUrl(orderData) {
     `• *WhatsApp / Teléfono:* ${orderData.telefono}`,
     `• *Estado:* ${orderData.estado}`,
     `• *Ciudad:* ${orderData.ciudad}`,
-    `• *Modalidad / Agencia:* ${orderData.modalidad}`,
-    `• *Sucursal / Referencia:* ${orderData.direccion}`,
+    `• *Taquilla / Modalidad:* ${orderData.oficinaLabel ? `${orderData.modalidad} — ${orderData.oficinaLabel} [ID ${orderData.oficinaId}]` : orderData.modalidad}`,
+    `• *Dirección / Referencia:* ${orderData.direccion}`,
     '',
     'Quedo atento/a a la llamada o mensaje para confirmar mi despacho. ✅'
   ];

@@ -468,20 +468,20 @@
                 </div>
 
                 <div class="field-group field-full">
-                  <label for="modalidad">Modalidad de entrega (Envío gratis) *</label>
-                  <select id="modalidad" name="modalidad" required>
-                    <option value="Retiro en agencia Tealca">Retiro en agencia Tealca (todo el país)</option>
-                    <option value="Entrega a domicilio (Pídelo y Punto — 24h)">Entrega a domicilio (Pídelo y Punto — 24h)</option>
+                  <label for="modalidad">Taquilla Tealca / Entrega *</label>
+                  <select id="modalidad" name="modalidad" required disabled>
+                    <option value="">-- Primero elige tu Estado --</option>
                   </select>
+                  <div id="office-preview" class="office-preview" hidden aria-live="polite"></div>
                   <span id="error-modalidad" class="field-error" role="alert"></span>
                 </div>
 
                 <div class="field-group field-full">
-                  <label id="direccion-label" for="direccion">Sucursal Tealca o dirección exacta *</label>
+                  <label id="direccion-label" for="direccion">Dirección o Referencia *</label>
                   <textarea
                     id="direccion"
                     name="direccion"
-                    placeholder="Ej: Agencia Tealca El Viñedo o dirección exacta con punto de referencia"
+                    placeholder="Ej: Selecciona una taquilla Tealca arriba o escribe tu dirección exacta si elegiste domicilio 24h"
                     required
                   ></textarea>
                   <span id="error-direccion" class="field-error" role="alert"></span>
@@ -697,6 +697,7 @@
       <a href="#pedir" class="sticky-btn">Pedir Ahora</a>
     </div>
 
+    <script src="tealca-offices.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
