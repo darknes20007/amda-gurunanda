@@ -1,6 +1,6 @@
 # AMDA — Tiras Blanqueadoras GuruNanda (`ID 21131`)
 
-Landing page + sistema de automatización de pedidos Pago Contra Entrega (solo retiro en agencia **MRW, Zoom y Tealca** en toda Venezuela).
+Landing page + automatización Nivel 1 (`$0/mes`) para Pago Contra Entrega con retiro exclusivo en agencia **MRW, Zoom y Tealca** en toda Venezuela.
 
 ## 1. Precios configurados (`app.js`)
 - **1 Caja (14 tiras / 7 tratamientos):** `$31 USD` *(envío gratis)*
@@ -11,22 +11,20 @@ Landing page + sistema de automatización de pedidos Pago Contra Entrega (solo r
 
 ---
 
-## 2. Automatización para que tú SOLO hagas la llamada de confirmación (3 minutos)
+## 2. Activar Automatización Nivel 1 (`$0/mes` — 4 pasos, 3 minutos)
 
-### Paso A: Activar Google Sheets + Correo automático
 1. Crea una hoja nueva en Google Sheets llamada **`Pedidos AMDA`**.
-2. Arriba ve a **Extensiones → Apps Script**.
-3. Borra el código de ejemplo, pega todo el contenido de [google-apps-script.gs](automation/google-apps-script.gs) y guarda.
-4. Clic en **Implementar → Nueva implementación → Aplicación web**:
+2. Ve a **Extensiones → Apps Script**, borra todo, pega completo [google-apps-script.gs](automation/google-apps-script.gs) y guarda.
+3. Arriba selecciona la función **`instalarTodoAMDA`** y haz clic en **Ejecutar** (acepta los permisos de tu cuenta Google):
+   - Crea la hoja **`Pedidos AMDA`** con menú desplegable de estados y 3 enlaces de WhatsApp de 1 toque.
+   - Crea el tablero automático **`Rentabilidad Real`** (tasa de confirmación, entrega efectiva, CPA real y ganancia neta real en USD).
+   - Activa el correo diario automático de las **9:00 a.m.** con pendientes por llamar, paquetes +3 días sin retirar y clientes del **Día 7 para recompra**.
+4. Haz clic en **Implementar → Nueva implementación → Aplicación web**:
    - **Ejecutar como:** Yo
    - **Quién tiene acceso:** Cualquier usuario
-5. Copia la URL que termina en `/exec` y pégala dentro de `orderWebhookUrl: ''` en `app.js`, luego sube el cambio a GitHub (`git push`).
+   - Copia la URL que termina en **`/exec`** y pégala en `orderWebhookUrl` dentro de `app.js`, luego sube el cambio (`git push`).
 
-Desde ese momento, **aunque el cliente no presione "Enviar" en WhatsApp**, cada pedido queda guardado en tu Google Sheet en estado `PENDIENTE LLAMAR` y te llega un **correo al instante** con todos los datos listos para Dropanas + botones de **📞 Llamar ahora** y **💬 Confirmar por WhatsApp**.
+---
 
-### Paso B: Mensaje de bienvenida automático en WhatsApp Business
-Configúralo en *Herramientas para empresa → Mensaje de bienvenida*:
-> ¡Hola! Gracias por escribir a **AMDA** ✨ Recibimos tu solicitud de **Tiras Blanqueadoras GuruNanda (14 tiras / 7 tratamientos)** con envío gratis a MRW, Zoom o Tealca y **pago al retirar**. En breve te llamamos o escribimos para confirmar tu agencia y despachar tu guía hoy mismo.
-
-### Paso C: Guion de llamada de confirmación (30 segundos)
-> *"Hola [Nombre], te llamo de **AMDA** para confirmar tu pedido de [X] caja(s) de las **Tiras Blanqueadoras GuruNanda** por **\$[Total] USD** con envío gratis. Me confirmas que retiras en **[Agencia / Sucursal]** en [Ciudad], a nombre de [Nombre], cédula [Cédula], y que pagas por **[Pago Móvil BCV / Divisas]** al retirar, ¿correcto? Perfecto, te mando tu número de guía por WhatsApp apenas salga de Megabodega Caracas."*
+## 3. Plantillas WhatsApp Business + Guion de llamada
+Todo listo para copiar y pegar en [whatsapp-business-plantillas.md](automation/whatsapp-business-plantillas.md) (bienvenida, ausencia, `/confirmar`, `/no-contesta`, `/guia`, `/llego`, `/recompra` y guion de llamada de 30 seg).
