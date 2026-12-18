@@ -6,7 +6,7 @@ Copia y pega estas plantillas en **WhatsApp Business → Herramientas para empre
 
 ## 1. Mensaje de bienvenida automático *(24/7)*
 > ¡Hola! Gracias por escribir a **AMDA** ✨  
-> Recibimos tu solicitud de **Tiras Blanqueadoras GuruNanda (14 tiras / 7 tratamientos)** con envío gratis a MRW, Zoom o Tealca y **pago al retirar**.  
+> Recibimos tu solicitud de **Tiras Blanqueadoras GuruNanda (14 tiras / 7 tratamientos)** con envío gratis por **Tealca** (todo el país) o **entrega a domicilio (Pídelo y Punto, 24h en 8 estados)** y **pago al recibir**.  
 > En breve te llamamos o escribimos para validar tu agencia y despachar tu guía hoy mismo.
 
 ## 2. Mensaje de ausencia automático *(fuera de horario)*
@@ -27,7 +27,7 @@ Copia y pega estas plantillas en **WhatsApp Business → Herramientas para empre
 
 ### `/guia`
 > ¡Listo *[Nombre]*! Tu pedido de **AMDA** ya salió de Megabodega Caracas ✅  
-> 📦 **Agencia:** [MRW / Zoom / Tealca — Sucursal]  
+> 📦 **Agencia:** [Tealca — Sucursal / Pídelo y Punto — Domicilio]  
 > 🧾 **N.º de guía:** [GUÍA]  
 > 💵 **Monto al retirar:** \$[Total] USD ([Pago Móvil BCV / Divisas])  
 > Apenas llegue a tu agencia te avisamos para que retires con tu cédula.

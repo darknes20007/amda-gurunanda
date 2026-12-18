@@ -176,6 +176,17 @@ const VENEZUELA_LOCATIONS = {
   ]
 };
 
+const DOMICILIO_COD_STATES = new Set([
+  'Aragua',
+  'Carabobo',
+  'Distrito Capital (Caracas)',
+  'La Guaira (Vargas)',
+  'Lara',
+  'Miranda',
+  'Yaracuy',
+  'Zulia'
+]);
+
 let selectedOfferId =
   Object.values(AMDA_CONFIG.offers).find((offer) => offer.default)?.id || 'pack2';
 let orderBumpSelected = false;
@@ -342,7 +353,49 @@ function initLocationSelectors() {
   const citySelect = document.getElementById('ciudad');
   const otherCityGroup = document.getElementById('ciudad-otra-group');
   const otherCityInput = document.getElementById('ciudad-otra');
+  const modalitySelect = document.getElementById('modalidad');
+  const addressLabel = document.getElementById('direccion-label');
+  const addressInput = document.getElementById('direccion');
   if (!stateSelect || !citySelect) return;
+
+  const updateAddressPrompt = () => {
+    if (!modalitySelect || !addressLabel || !addressInput) return;
+    const isDomicilio = modalitySelect.value.toLowerCase().includes('domicilio');
+    if (isDomicilio) {
+      addressLabel.textContent = 'Dirección exacta y punto de referencia *';
+      addressInput.placeholder =
+        'Ej: Av. Francisco de Miranda, Edif. Parque Cristal, frente al Metro...';
+    } else {
+      addressLabel.textContent = 'Sucursal Tealca de retiro *';
+      addressInput.placeholder =
+        'Ej: Agencia Tealca El Viñedo, Tealca Centro o Tealca Maiquetía';
+    }
+  };
+
+  const syncDeliveryModalities = (selectedState) => {
+    if (!modalitySelect) return;
+    const supportsDomicilio = DOMICILIO_COD_STATES.has(selectedState);
+    const previousValue = modalitySelect.value;
+
+    modalitySelect.innerHTML = '';
+    if (supportsDomicilio) {
+      const optDomicilio = document.createElement('option');
+      optDomicilio.value = 'Entrega a domicilio (Pídelo y Punto — 24h)';
+      optDomicilio.textContent = 'Entrega a domicilio (Pídelo y Punto — 24h)';
+      modalitySelect.appendChild(optDomicilio);
+    }
+
+    const optTealca = document.createElement('option');
+    optTealca.value = 'Retiro en agencia Tealca';
+    optTealca.textContent = 'Retiro en agencia Tealca (todo el país)';
+    modalitySelect.appendChild(optTealca);
+
+    const hasPrev = Array.from(modalitySelect.options).some((o) => o.value === previousValue);
+    if (hasPrev) {
+      modalitySelect.value = previousValue;
+    }
+    updateAddressPrompt();
+  };
 
   Object.keys(VENEZUELA_LOCATIONS).forEach((stateName) => {
     const option = document.createElement('option');
@@ -377,7 +430,13 @@ function initLocationSelectors() {
     citySelect.disabled = cities.length === 0;
     setFieldError('ciudad', '');
     toggleOtherCity();
+    syncDeliveryModalities(selectedState);
   });
+
+  if (modalitySelect) {
+    modalitySelect.addEventListener('change', updateAddressPrompt);
+    updateAddressPrompt();
+  }
 
   citySelect.addEventListener('change', () => {
     setFieldError('ciudad', '');
@@ -538,12 +597,12 @@ function validateOrderForm(form) {
     setFieldError('ciudad-otra', '');
   }
 
-  markError('modalidad', modalidad ? '' : 'Selecciona tu agencia de retiro (MRW, Zoom o Tealca).');
+  markError('modalidad', modalidad ? '' : 'Selecciona tu modalidad de entrega (Tealca o domicilio).');
   markError(
     'direccion',
     direccion.length >= 6
       ? ''
-      : 'Indica el nombre o dirección de la agencia MRW, Zoom o Tealca donde retirarás.'
+      : 'Indica la sucursal Tealca o la dirección exacta con punto de referencia.'
   );
 
   if (firstInvalid) {
@@ -588,7 +647,7 @@ function buildWhatsAppUrl(orderData) {
     `• *WhatsApp / Teléfono:* ${orderData.telefono}`,
     `• *Estado:* ${orderData.estado}`,
     `• *Ciudad:* ${orderData.ciudad}`,
-    `• *Agencia de retiro:* ${orderData.modalidad}`,
+    `• *Modalidad / Agencia:* ${orderData.modalidad}`,
     `• *Sucursal / Referencia:* ${orderData.direccion}`,
     '',
     'Quedo atento/a a la llamada o mensaje para confirmar mi despacho. ✅'

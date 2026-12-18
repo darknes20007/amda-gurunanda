@@ -6,7 +6,7 @@
     <title>AMDA | Tiras Blanqueadoras GuruNanda — Pago al Retirar en Venezuela</title>
     <meta
       name="description"
-      content="Sonrisa más luminosa desde casa en 7 días con Tiras Blanqueadoras GuruNanda originales (14 tiras: 10 Professional + 4 Express + guía de tonos). Envío gratis a MRW, Zoom o Tealca."
+      content="Sonrisa más luminosa desde casa en 7 días con Tiras Blanqueadoras GuruNanda originales (14 tiras: 10 Professional + 4 Express + guía de tonos). Envío gratis por Tealca (todo el país) o a domicilio (24h en 8 estados)."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +18,7 @@
   </head>
   <body>
     <div class="top-bar">
-      ENVÍO GRATIS A MRW, ZOOM Y TEALCA · PAGAS AL RETIRAR EN TODA VENEZUELA
+      ENVÍO GRATIS POR TEALCA Y A DOMICILIO (8 ESTADOS) · PAGAS AL RECIBIR EN VENEZUELA
     </div>
 
     <header class="site-header">
@@ -52,7 +52,7 @@
             <div class="hero-trust-row">
               <span class="trust-pill"><span class="check-dot">✓</span> Pago al Retirar</span>
               <span class="trust-pill">
-                <span class="check-dot">✓</span> Envío Gratis MRW / Zoom / Tealca
+                <span class="check-dot">✓</span> Envío Gratis Tealca / Domicilio 24h
               </span>
               <span class="trust-pill">
                 <span class="check-dot">✓</span> Lote Vigente EXP 04/2027
@@ -288,7 +288,7 @@
               <div class="review-stars" aria-label="5 de 5 estrellas">★★★★★</div>
               <p class="review-text">
                 “Compré el combo de 2 cajas antes de una boda, una para mí y otra para mi
-                novia. Confirmaron por llamada y pagamos al retirar en MRW.”
+                novia. Confirmaron por llamada y pagamos al retirar en Tealca.”
               </p>
               <div class="review-author">Luis R. · Valencia (Carabobo)</div>
             </article>
@@ -310,7 +310,7 @@
             </div>
             <div class="cod-step">
               <strong>2. Te llamamos para confirmar</strong>
-              <p>Validamos tu agencia MRW, Zoom o Tealca y te enviamos tu número de guía.</p>
+              <p>Validamos tu entrega (Tealca o domicilio 24h) y te enviamos tu número de guía.</p>
             </div>
             <div class="cod-step">
               <strong>3. Pagas al retirar</strong>
@@ -468,21 +468,20 @@
                 </div>
 
                 <div class="field-group field-full">
-                  <label for="modalidad">Agencia de retiro *</label>
+                  <label for="modalidad">Modalidad de entrega (Envío gratis) *</label>
                   <select id="modalidad" name="modalidad" required>
-                    <option value="Retiro en agencia MRW">Retiro en agencia MRW</option>
-                    <option value="Retiro en agencia Zoom">Retiro en agencia Zoom</option>
-                    <option value="Retiro en agencia Tealca">Retiro en agencia Tealca</option>
+                    <option value="Retiro en agencia Tealca">Retiro en agencia Tealca (todo el país)</option>
+                    <option value="Entrega a domicilio (Pídelo y Punto — 24h)">Entrega a domicilio (Pídelo y Punto — 24h)</option>
                   </select>
                   <span id="error-modalidad" class="field-error" role="alert"></span>
                 </div>
 
                 <div class="field-group field-full">
-                  <label for="direccion">Agencia específica o referencia *</label>
+                  <label id="direccion-label" for="direccion">Sucursal Tealca o dirección exacta *</label>
                   <textarea
                     id="direccion"
                     name="direccion"
-                    placeholder="Ej: Agencia MRW El Viñedo, Agencia Zoom Centro o Agencia Tealca Maiquetía"
+                    placeholder="Ej: Agencia Tealca El Viñedo o dirección exacta con punto de referencia"
                     required
                   ></textarea>
                   <span id="error-direccion" class="field-error" role="alert"></span>
@@ -590,15 +589,17 @@
                 aria-expanded="false"
                 aria-controls="faq-2"
               >
-                <span>¿De verdad pago al retirar? ¿En qué agencias envían?</span>
+                <span>¿De verdad pago al recibir? ¿Cómo son los envíos?</span>
                 <span class="faq-icon" aria-hidden="true">+</span>
               </button>
               <div id="faq-2" class="faq-answer" hidden>
                 <p>
                   Sí. Envías tu solicitud sin pagar nada por adelantado. Te llamamos o
-                  escribimos por WhatsApp para validar tus datos, despachamos gratis a la
-                  agencia <strong>MRW, Zoom o Tealca</strong> que elegiste y pagas únicamente
-                  al retirar tu paquete.
+                  escribimos por WhatsApp para validar tus datos, despachamos gratis por
+                  <strong>agencia Tealca</strong> en todo el país o por
+                  <strong>entrega a domicilio (Pídelo y Punto, 24h)</strong> en Distrito
+                  Capital, Miranda, La Guaira, Aragua, Carabobo, Lara, Yaracuy y Zulia, y
+                  pagas únicamente al recibir tu paquete.
                 </p>
               </div>
             </div>
@@ -610,14 +611,15 @@
                 aria-expanded="false"
                 aria-controls="faq-3"
               >
-                <span>¿Cuánto tarda el envío en llegar a mi agencia?</span>
+                <span>¿Cuánto tarda el envío en llegar?</span>
                 <span class="faq-icon" aria-hidden="true">+</span>
               </button>
               <div id="faq-3" class="faq-answer" hidden>
                 <p>
-                  Despachamos desde Caracas. Para Caracas y zonas cercanas suele llegar en 24
-                  a 48 horas hábiles; para el interior del país entre 2 y 5 días hábiles
-                  según la agencia MRW, Zoom o Tealca.
+                  Despachamos desde Caracas. Con <strong>entrega a domicilio (Pídelo y
+                  Punto)</strong> suele llegar en <strong>24 horas hábiles</strong> en los 8
+                  estados con cobertura; por <strong>agencia Tealca</strong> entre 2 y 5 días
+                  hábiles según tu ciudad.
                 </p>
               </div>
             </div>
