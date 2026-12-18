@@ -6,7 +6,7 @@
     <title>AMDA | Tiras Blanqueadoras GuruNanda — Pago al Retirar en Venezuela</title>
     <meta
       name="description"
-      content="Sonrisa más luminosa desde casa en 7 días con Tiras Blanqueadoras GuruNanda originales (14 tiras: 10 Professional + 4 Express + guía de tonos). Envío gratis por Tealca (todo el país) o a domicilio (24h en 8 estados)."
+      content="Sonrisa más luminosa desde casa en 7 días con Tiras Blanqueadoras GuruNanda originales (14 tiras: 10 Professional + 4 Express + guía de tonos). Envío gratis a agencias Tealca en toda Venezuela."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,11 +14,11 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261218-tealca" />
   </head>
   <body>
     <div class="top-bar">
-      ENVÍO GRATIS POR TEALCA Y A DOMICILIO (8 ESTADOS) · PAGAS AL RECIBIR EN VENEZUELA
+      ENVÍO GRATIS A AGENCIAS TEALCA · PAGAS AL RETIRAR EN TODA VENEZUELA
     </div>
 
     <header class="site-header">
@@ -52,7 +52,7 @@
             <div class="hero-trust-row">
               <span class="trust-pill"><span class="check-dot">✓</span> Pago al Retirar</span>
               <span class="trust-pill">
-                <span class="check-dot">✓</span> Envío Gratis Tealca / Domicilio 24h
+                <span class="check-dot">✓</span> Envío Gratis Agencia Tealca
               </span>
               <span class="trust-pill">
                 <span class="check-dot">✓</span> Lote Vigente EXP 04/2027
@@ -310,7 +310,7 @@
             </div>
             <div class="cod-step">
               <strong>2. Te llamamos para confirmar</strong>
-              <p>Validamos tu entrega (Tealca o domicilio 24h) y te enviamos tu número de guía.</p>
+              <p>Validamos tu agencia Tealca y te enviamos tu número de guía.</p>
             </div>
             <div class="cod-step">
               <strong>3. Pagas al retirar</strong>
@@ -468,7 +468,7 @@
                 </div>
 
                 <div class="field-group field-full">
-                  <label for="modalidad">Taquilla Tealca / Entrega *</label>
+                  <label for="modalidad">Taquilla Tealca de retiro *</label>
                   <select id="modalidad" name="modalidad" required disabled>
                     <option value="">-- Primero elige tu Estado --</option>
                   </select>
@@ -477,12 +477,11 @@
                 </div>
 
                 <div class="field-group field-full">
-                  <label id="direccion-label" for="direccion">Dirección o Referencia *</label>
+                  <label id="direccion-label" for="direccion">Referencia o nota adicional (Opcional)</label>
                   <textarea
                     id="direccion"
                     name="direccion"
-                    placeholder="Ej: Selecciona una taquilla Tealca arriba o escribe tu dirección exacta si elegiste domicilio 24h"
-                    required
+                    placeholder="Opcional: puedes dejar una nota o referencia adicional"
                   ></textarea>
                   <span id="error-direccion" class="field-error" role="alert"></span>
                 </div>
@@ -589,17 +588,15 @@
                 aria-expanded="false"
                 aria-controls="faq-2"
               >
-                <span>¿De verdad pago al recibir? ¿Cómo son los envíos?</span>
+                <span>¿De verdad pago al retirar? ¿Cómo son los envíos?</span>
                 <span class="faq-icon" aria-hidden="true">+</span>
               </button>
               <div id="faq-2" class="faq-answer" hidden>
                 <p>
                   Sí. Envías tu solicitud sin pagar nada por adelantado. Te llamamos o
-                  escribimos por WhatsApp para validar tus datos, despachamos gratis por
-                  <strong>agencia Tealca</strong> en todo el país o por
-                  <strong>entrega a domicilio (Pídelo y Punto, 24h)</strong> en Distrito
-                  Capital, Miranda, La Guaira, Aragua, Carabobo, Lara, Yaracuy y Zulia, y
-                  pagas únicamente al recibir tu paquete.
+                  escribimos por WhatsApp para validar tus datos, despachamos gratis
+                  <strong>únicamente a la taquilla Tealca</strong> que elegiste y pagas con tu
+                  cédula al momento de retirar tu paquete (sin delivery a domicilio).
                 </p>
               </div>
             </div>
@@ -611,15 +608,14 @@
                 aria-expanded="false"
                 aria-controls="faq-3"
               >
-                <span>¿Cuánto tarda el envío en llegar?</span>
+                <span>¿Cuánto tarda el envío en llegar a mi agencia Tealca?</span>
                 <span class="faq-icon" aria-hidden="true">+</span>
               </button>
               <div id="faq-3" class="faq-answer" hidden>
                 <p>
-                  Despachamos desde Caracas. Con <strong>entrega a domicilio (Pídelo y
-                  Punto)</strong> suele llegar en <strong>24 horas hábiles</strong> en los 8
-                  estados con cobertura; por <strong>agencia Tealca</strong> entre 2 y 5 días
-                  hábiles según tu ciudad.
+                  Despachamos desde Caracas. El envío por <strong>agencia Tealca</strong> suele
+                  llegar en <strong>2 a 5 días hábiles</strong> según tu ciudad. Apenas llegue
+                  te avisamos por WhatsApp para que retires con tu cédula.
                 </p>
               </div>
             </div>
@@ -697,7 +693,7 @@
       <a href="#pedir" class="sticky-btn">Pedir Ahora</a>
     </div>
 
-    <script src="tealca-offices.js"></script>
-    <script src="app.js"></script>
+    <script src="tealca-offices.js?v=20261218-tealca"></script>
+    <script src="app.js?v=20261218-tealca"></script>
   </body>
 </html>

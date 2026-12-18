@@ -176,17 +176,6 @@ const VENEZUELA_LOCATIONS = {
   ]
 };
 
-const DOMICILIO_COD_STATES = new Set([
-  'Aragua',
-  'Carabobo',
-  'Distrito Capital (Caracas)',
-  'La Guaira (Vargas)',
-  'Lara',
-  'Miranda',
-  'Yaracuy',
-  'Zulia'
-]);
-
 let selectedOfferId =
   Object.values(AMDA_CONFIG.offers).find((offer) => offer.default)?.id || 'pack2';
 let orderBumpSelected = false;
@@ -398,28 +387,26 @@ function initLocationSelectors() {
         }
         officePreview.hidden = false;
       }
-      addressLabel.textContent = 'Referencia adicional (Opcional)';
+      addressLabel.textContent = 'Referencia o nota adicional (Opcional)';
       addressInput.placeholder = 'Opcional: puedes dejar una nota o referencia adicional';
       addressInput.required = false;
       setFieldError('direccion', '');
-    } else if (value === '__DOMICILIO__') {
+    } else if (value === '__OTRA_TEALCA__') {
       if (officePreview) {
         officePreview.hidden = true;
         officePreview.innerHTML = '';
       }
-      addressLabel.textContent = 'Dirección exacta y punto de referencia *';
-      addressInput.placeholder =
-        'Ej: Av. Francisco de Miranda, Edif. Parque Cristal, frente al Metro...';
+      addressLabel.textContent = 'Indica la agencia Tealca o referencia más cercana *';
+      addressInput.placeholder = 'Ej: Agencia Tealca más cercana a tu ciudad o zona';
       addressInput.required = true;
     } else {
       if (officePreview) {
         officePreview.hidden = true;
         officePreview.innerHTML = '';
       }
-      addressLabel.textContent = 'Dirección o Referencia *';
-      addressInput.placeholder =
-        'Ej: Selecciona una taquilla Tealca arriba o escribe tu dirección exacta si elegiste domicilio 24h';
-      addressInput.required = true;
+      addressLabel.textContent = 'Referencia o nota adicional (Opcional)';
+      addressInput.placeholder = 'Opcional: puedes dejar una nota o referencia adicional';
+      addressInput.required = false;
     }
   };
 
@@ -455,22 +442,14 @@ function initLocationSelectors() {
       return;
     }
 
-    const supportsDomicilio = DOMICILIO_COD_STATES.has(selectedState);
     const catalog = window.TEALCA_OFFICES_BY_STATE || {};
     const stateOffices = Array.isArray(catalog[selectedState]) ? catalog[selectedState] : [];
 
     modalitySelect.disabled = false;
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = '-- Elige tu taquilla Tealca o modalidad --';
+    placeholder.textContent = '-- Elige tu taquilla Tealca --';
     modalitySelect.appendChild(placeholder);
-
-    if (supportsDomicilio) {
-      const optDomicilio = document.createElement('option');
-      optDomicilio.value = '__DOMICILIO__';
-      optDomicilio.textContent = 'Prefiero entrega en mi dirección exacta (Domicilio 24h)';
-      modalitySelect.appendChild(optDomicilio);
-    }
 
     if (stateOffices.length > 0) {
       const cityKey =
@@ -490,7 +469,7 @@ function initLocationSelectors() {
       } else {
         appendOfficeGroup(`Sedes en ${selectedState}`, stateOffices);
       }
-    } else if (!supportsDomicilio) {
+    } else {
       const optCoord = document.createElement('option');
       optCoord.value = '__OTRA_TEALCA__';
       optCoord.textContent = 'Retiro en agencia Tealca (coordinar sucursal más cercana)';
@@ -671,7 +650,6 @@ function validateOrderForm(form) {
   const rawModalidad = (form.modalidad.value || '').trim();
   const selectedOption = form.modalidad.options[form.modalidad.selectedIndex];
   const isTealcaOffice = rawModalidad.startsWith('TEALCA:');
-  const isDomicilio = rawModalidad === '__DOMICILIO__';
   const rawDireccion = (form.direccion.value || '').trim();
   const metodoPago =
     form.querySelector('input[name="metodoPago"]:checked')?.value || 'Pago Móvil (BCV)';
@@ -712,7 +690,7 @@ function validateOrderForm(form) {
     setFieldError('ciudad-otra', '');
   }
 
-  markError('modalidad', rawModalidad ? '' : 'Selecciona una taquilla Tealca o modalidad de entrega.');
+  markError('modalidad', rawModalidad ? '' : 'Selecciona tu taquilla Tealca de retiro.');
   if (isTealcaOffice) {
     setFieldError('direccion', '');
   } else {
@@ -720,7 +698,7 @@ function validateOrderForm(form) {
       'direccion',
       rawDireccion.length >= 6
         ? ''
-        : 'Indica tu dirección exacta y punto de referencia.'
+        : 'Indica la agencia Tealca o referencia más cercana.'
     );
   }
 
@@ -745,8 +723,6 @@ function validateOrderForm(form) {
     direccion = rawDireccion
       ? `${oficinaLabel} · ${rawDireccion}`
       : `${oficinaLabel}${officeDir ? ` — ${officeDir}` : ''}`;
-  } else if (isDomicilio) {
-    modalidad = 'Entrega a domicilio (Pídelo y Punto — 24h)';
   } else {
     modalidad = 'Retiro en agencia Tealca (coordinar sucursal)';
   }
