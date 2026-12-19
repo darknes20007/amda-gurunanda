@@ -10,6 +10,11 @@ const AMDA_CONFIG = {
   // Pega aquí la URL Web App de tu Google Apps Script (ver automation/google-apps-script.gs)
   // para guardar cada pedido en Google Sheets y recibir un correo al instante antes de llamar.
   orderWebhookUrl: 'https://script.google.com/macros/s/AKfycbw55eBjaibVthUFPwYe9puCmsH02iWxbi54Rkeym9aNH_uKMy0_r8mWryR0q7o3SCQ04g/exec',
+  stockApiUrl:
+    typeof window !== 'undefined' && window.location.hostname.endsWith('pages.dev')
+      ? '/api/stock'
+      : 'https://amda-gurunanda.pages.dev/api/stock',
+  lowStockThreshold: 20,
   offers: {
     pack1: {
       id: 'pack1',
@@ -180,6 +185,7 @@ let selectedOfferId =
   Object.values(AMDA_CONFIG.offers).find((offer) => offer.default)?.id || 'pack2';
 let orderBumpSelected = false;
 let checkoutInitiated = false;
+let liveStockCount = null;
 
 /**
  * Formatea precios USD mostrando decimales solo si existen.
@@ -574,6 +580,7 @@ function initBundleSelector() {
     card.addEventListener('click', () => {
       if (card.dataset.offerId && AMDA_CONFIG.offers[card.dataset.offerId]) {
         selectedOfferId = card.dataset.offerId;
+        setFieldError('stock', '');
         updatePricingUI();
       }
     });
@@ -582,6 +589,7 @@ function initBundleSelector() {
       radio.addEventListener('change', () => {
         if (radio.checked && card.dataset.offerId && AMDA_CONFIG.offers[card.dataset.offerId]) {
           selectedOfferId = card.dataset.offerId;
+          setFieldError('stock', '');
           updatePricingUI();
         }
       });
@@ -591,6 +599,7 @@ function initBundleSelector() {
   if (bumpCheck) {
     bumpCheck.addEventListener('change', () => {
       orderBumpSelected = bumpCheck.checked;
+      setFieldError('stock', '');
       updatePricingUI();
     });
   }
@@ -811,6 +820,19 @@ function initOrderForm() {
     const orderData = validateOrderForm(form);
     if (!orderData) return;
 
+    setFieldError('stock', '');
+    if (liveStockCount !== null && liveStockCount <= 0) {
+      return;
+    }
+    if (liveStockCount !== null && orderData.totalQty > liveStockCount) {
+      const boxWord = liveStockCount === 1 ? 'caja disponible' : 'cajas disponibles';
+      setFieldError(
+        'stock',
+        `Solo quedan ${liveStockCount} ${boxWord} en este momento. Ajusta tu pack para continuar.`
+      );
+      return;
+    }
+
     const waUrl = buildWhatsAppUrl(orderData);
 
     // 1. Guarda el pedido en Google Sheets + envía alerta por correo si el webhook está configurado.
@@ -916,6 +938,124 @@ function initStickyCta() {
   formObserver.observe(orderSection);
 }
 
+/**
+ * Aplica el modo inteligente de inventario DroPanas en el Hero, formulario y botón de compra.
+ */
+function applySmartStockState(stock) {
+  const count = Math.max(0, Math.floor(Number(stock)));
+  if (!Number.isFinite(count)) return;
+  liveStockCount = count;
+
+  const threshold = Number(AMDA_CONFIG.lowStockThreshold || 20);
+  const heroPill = document.getElementById('hero-stock-pill');
+  const heroText = document.getElementById('hero-stock-text');
+  const orderBanner = document.getElementById('order-stock-banner');
+  const orderText = document.getElementById('order-stock-text');
+  const soldOutPanel = document.getElementById('sold-out-panel');
+  const bundleList = document.querySelector('.bundle-list');
+  const selectedPackBox = document.querySelector('.selected-pack-box');
+  const form = document.getElementById('cod-order-form');
+  const submitBtn = document.getElementById('btn-confirm-order');
+  const soldOutWaBtn = document.getElementById('sold-out-wa-btn');
+  const restockHref =
+    soldOutWaBtn?.getAttribute('href') ||
+    `https://wa.me/${AMDA_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+      'Hola AMDA, vi que las tiras GuruNanda están agotadas. Avísame por favor cuando vuelva el stock.'
+    )}`;
+
+  const setVariant = (el, variant) => {
+    if (!el) return;
+    el.classList.remove('is-normal', 'is-low', 'is-out');
+    el.classList.add(variant);
+    el.hidden = false;
+  };
+
+  if (count >= threshold) {
+    setVariant(heroPill, 'is-normal');
+    if (heroText) heroText.textContent = `En stock · ${count} disponibles`;
+    setVariant(orderBanner, 'is-normal');
+    if (orderText) {
+      orderText.textContent = `Disponible ahora · ${count} cajas en bodega Caracas · Despacho inmediato`;
+    }
+    return;
+  }
+
+  if (count > 0) {
+    const unitWord = count === 1 ? 'caja' : 'cajas';
+    setVariant(heroPill, 'is-low');
+    if (heroText) heroText.textContent = `¡Últimas ${count} ${unitWord} disponibles!`;
+    setVariant(orderBanner, 'is-low');
+    if (orderText) {
+      orderText.textContent = `¡Quedan solo ${count} ${unitWord} en bodega Caracas! Pide hoy antes de que se agote.`;
+    }
+    return;
+  }
+
+  // Stock en 0: bloquea el checkout y redirige a aviso por WhatsApp
+  setVariant(heroPill, 'is-out');
+  if (heroText) heroText.textContent = 'Agotado temporalmente';
+  setVariant(orderBanner, 'is-out');
+  if (orderText) orderText.textContent = 'Agotado temporalmente en bodega Caracas';
+
+  if (soldOutPanel) soldOutPanel.hidden = false;
+  if (bundleList) bundleList.hidden = true;
+  if (selectedPackBox) selectedPackBox.hidden = true;
+  if (form) form.hidden = true;
+  if (submitBtn) submitBtn.disabled = true;
+
+  const heroCta = document.querySelector('.hero .btn-primary');
+  if (heroCta) {
+    heroCta.textContent = 'Avísame por WhatsApp cuando vuelva el stock';
+    heroCta.setAttribute('href', restockHref);
+    heroCta.setAttribute('target', '_blank');
+    heroCta.setAttribute('rel', 'noopener');
+  }
+
+  const headerCta = document.querySelector('.header-cta');
+  if (headerCta) {
+    headerCta.textContent = 'Avísame por WhatsApp';
+    headerCta.setAttribute('href', restockHref);
+    headerCta.setAttribute('target', '_blank');
+    headerCta.setAttribute('rel', 'noopener');
+  }
+
+  const stickyBtn = document.getElementById('sticky-cta-btn');
+  if (stickyBtn) {
+    stickyBtn.textContent = 'Avísame';
+    stickyBtn.setAttribute('href', restockHref);
+    stickyBtn.setAttribute('target', '_blank');
+    stickyBtn.setAttribute('rel', 'noopener');
+  }
+
+  const stickyPrice = document.getElementById('sticky-cta-price');
+  if (stickyPrice) {
+    stickyPrice.textContent = 'Agotado temporalmente';
+  }
+}
+
+/**
+ * Consulta el endpoint seguro /api/stock (Cloudflare Pages Function).
+ * Falla de forma silenciosa para no bloquear nunca el formulario si la API no responde.
+ */
+async function initLiveStock() {
+  const endpoint = (AMDA_CONFIG.stockApiUrl || '').trim();
+  if (!endpoint) return;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: { Accept: 'application/json' }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.ok === true && typeof data.stock === 'number' && Number.isFinite(data.stock)) {
+      applySmartStockState(data.stock);
+    }
+  } catch {
+    // Silencioso: el checkout normal sigue funcionando si no hay conexión o aún no se configura el secreto.
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initLocationSelectors();
   initGallery();
@@ -925,4 +1065,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initFaq();
   initStickyCta();
   initMetaPixel();
+  initLiveStock();
 });

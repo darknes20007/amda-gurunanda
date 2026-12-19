@@ -607,6 +607,129 @@ a {
   color: var(--ink);
 }
 
+/* Indicador inteligente de stock en tiempo real */
+.stock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--trust);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(30, 123, 85, 0.16);
+}
+
+.stock-pill.is-normal {
+  background: var(--trust-soft);
+  color: var(--trust-dark);
+  border-color: #bfe4d3;
+}
+
+.stock-pill.is-low {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.stock-pill.is-low .stock-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+
+.stock-pill.is-out {
+  background: #fef2f2;
+  color: var(--danger);
+  border-color: #fecaca;
+}
+
+.stock-pill.is-out .stock-dot {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.16);
+}
+
+.stock-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  text-align: center;
+  border: 1px solid #bfe4d3;
+  background: var(--trust-soft);
+  color: var(--trust-dark);
+}
+
+.stock-banner.is-low {
+  border-color: #fcd34d;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.stock-banner.is-low .stock-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+
+.stock-banner.is-out {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: var(--danger);
+}
+
+.stock-banner.is-out .stock-dot {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.16);
+}
+
+.sold-out-panel {
+  border: 1.5px solid #fecaca;
+  background: #fef2f2;
+  border-radius: 14px;
+  padding: 22px 18px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.sold-out-panel h3 {
+  margin: 0 0 8px;
+  color: var(--danger);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.sold-out-panel p {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.btn-sold-out-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: var(--trust);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  transition: background 0.2s ease;
+}
+
+.btn-sold-out-wa:hover {
+  background: var(--trust-dark);
+}
+
+.stock-form-error {
+  display: block;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
 .bundle-list {
   display: grid;
   gap: 10px;

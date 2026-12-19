@@ -21,7 +21,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20261219-logo" />
+    <link rel="stylesheet" href="styles.css?v=20261219-stock" />
   </head>
   <body>
     <div class="top-bar">
@@ -73,6 +73,10 @@
               </span>
               <span class="trust-pill">
                 <span class="check-dot">✓</span> Lote Vigente EXP 04/2027
+              </span>
+              <span id="hero-stock-pill" class="trust-pill stock-pill" hidden aria-live="polite">
+                <span class="stock-dot" aria-hidden="true"></span>
+                <span id="hero-stock-text">Disponible · Bodega Caracas</span>
               </span>
             </div>
 
@@ -346,6 +350,28 @@
               <h2>Completa tu envío nacional</h2>
             </div>
 
+            <div id="order-stock-banner" class="stock-banner" hidden aria-live="polite">
+              <span class="stock-dot" aria-hidden="true"></span>
+              <span id="order-stock-text"></span>
+            </div>
+
+            <div id="sold-out-panel" class="sold-out-panel" hidden role="status" aria-live="polite">
+              <h3>Agotado temporalmente</h3>
+              <p>
+                En este momento se agotó el lote de <strong>Tiras Blanqueadoras GuruNanda</strong> en
+                bodega Caracas. Escríbenos por WhatsApp y te avisamos apenas llegue la próxima reposición.
+              </p>
+              <a
+                id="sold-out-wa-btn"
+                href="https://wa.me/584123534275?text=Hola%20AMDA%2C%20vi%20que%20las%20tiras%20GuruNanda%20est%C3%A1n%20agotadas.%20Av%C3%ADsame%20por%20favor%20cuando%20vuelva%20el%20stock."
+                target="_blank"
+                rel="noopener"
+                class="btn-sold-out-wa"
+              >
+                Avísame por WhatsApp cuando vuelva el stock
+              </a>
+            </div>
+
             <div class="bundle-list" role="radiogroup" aria-label="Elige tu promoción">
               <label class="bundle-card" data-offer-id="pack1">
                 <span class="bundle-left">
@@ -549,7 +575,8 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn-confirm">
+              <span id="error-stock" class="field-error stock-form-error" role="alert"></span>
+              <button type="submit" id="btn-confirm-order" class="btn-confirm">
                 Confirmar pedido · <span id="submit-btn-price">$51 USD</span>
               </button>
             </form>
@@ -719,10 +746,10 @@
         <strong>GuruNanda® · Pago al Retirar</strong>
         <span id="sticky-cta-price">Desde $31 · 2x $51</span>
       </div>
-      <a href="#pedir" class="sticky-btn">Pedir Ahora</a>
+      <a href="#pedir" id="sticky-cta-btn" class="sticky-btn">Pedir Ahora</a>
     </div>
 
     <script src="tealca-offices.js?v=20261218-tealca"></script>
-    <script src="app.js?v=20261218-tealca"></script>
+    <script src="app.js?v=20261219-stock"></script>
   </body>
 </html>
