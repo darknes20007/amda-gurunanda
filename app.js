@@ -809,9 +809,22 @@ function initOrderForm() {
     (id) => {
       const field = document.getElementById(id);
       if (!field) return;
-      field.addEventListener('focus', fireInitiateCheckoutOnce, { once: true });
-      field.addEventListener('input', () => setFieldError(id, ''));
-      field.addEventListener('change', () => setFieldError(id, ''));
+      field.addEventListener('input', () => {
+        setFieldError(id, '');
+        if (id === 'nombre' && field.value.trim().length >= 3) {
+          fireInitiateCheckoutOnce();
+        } else if (id === 'telefono' && field.value.replace(/\D/g, '').length >= 7) {
+          fireInitiateCheckoutOnce();
+        } else if (id === 'cedula' && field.value.replace(/\D/g, '').length >= 6) {
+          fireInitiateCheckoutOnce();
+        }
+      });
+      field.addEventListener('change', () => {
+        setFieldError(id, '');
+        if ((id === 'estado' || id === 'modalidad') && field.value.trim().length > 0) {
+          fireInitiateCheckoutOnce();
+        }
+      });
     }
   );
 
